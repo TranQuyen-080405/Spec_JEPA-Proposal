@@ -1,0 +1,72 @@
+\begin{thebibliography}{10}
+
+\bibitem{chen2026vljepa}
+Chen et~al.
+\newblock {VL-JEPA}: Joint embedding predictive architecture for
+  vision-language.
+\newblock In {\em International Conference on Learning Representations (ICLR)},
+  2026.
+
+\bibitem{hu2026drafts}
+Hu et~al.
+\newblock Thinking with drafts: Speculative temporal reasoning for efficient
+  long video understanding.
+\newblock In {\em Proceedings of the IEEE/CVF Conference on Computer Vision and
+  Pattern Recognition (CVPR)}, 2026.
+
+\bibitem{zou2026conditional}
+Zou et~al.
+\newblock Conditional multi-event temporal grounding in long-form video.
+\newblock In {\em Advances in Neural Information Processing Systems (NeurIPS)},
+  2026.
+
+\bibitem{zheng2025eventmem}
+Zheng et~al.
+\newblock Hierarchical event memory for accurate and low-latency online video
+  temporal grounding.
+\newblock In {\em Proceedings of the IEEE/CVF International Conference on
+  Computer Vision (ICCV)}, 2025.
+
+\bibitem{leviathan2023speculative}
+Leviathan, Kalman, and Matias.
+\newblock Fast inference from transformers via speculative decoding.
+\newblock In {\em Proceedings of the International Conference on Machine
+  Learning (ICML)}, 2023.
+
+\bibitem{ego4d-episodic-memory}
+{Ego4D} episodic memory challenge.
+\newblock Official documentation, 2022.
+
+\bibitem{lecun2022path}
+Yann LeCun.
+\newblock A path towards autonomous machine intelligence.
+\newblock OpenReview, 2022.
+
+\bibitem{wu2022memvit}
+Wu et~al.
+\newblock {MeMViT}: Memory-augmented multiscale vision transformer for
+  efficient long-term video recognition.
+\newblock In {\em Proceedings of the IEEE/CVF Conference on Computer Vision and
+  Pattern Recognition (CVPR)}, 2022.
+
+\bibitem{lei2021qvhighlights}
+Lei et~al.
+\newblock {QVHighlights}: Detecting moments and highlights in videos via
+  natural language queries.
+\newblock In {\em Advances in Neural Information Processing Systems (NeurIPS)},
+  2021.
+
+\bibitem{hendricks2018temporal}
+Hendricks et~al.
+\newblock Localizing moments in video with temporal language.
+\newblock In {\em Proceedings of the Conference on Empirical Methods in Natural
+  Language Processing (EMNLP)}, 2018.
+
+\bibitem{hendricks2017localizing}
+Lisa~Anne Hendricks, Oliver Wang, Eli Shechtman, Josef Sivic, Trevor Darrell,
+  and Bryan Russell.
+\newblock Localizing moments in video with natural language.
+\newblock In {\em Proceedings of the IEEE International Conference on Computer
+  Vision (ICCV)}, 2017.
+
+\end{thebibliography}

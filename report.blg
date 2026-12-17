@@ -1,0 +1,51 @@
+This is BibTeX, Version 0.99d
+Capacity: max_strings=35307, hash_size=35307, hash_prime=30011
+The top-level auxiliary file: report.aux
+The style file: year-desc.bst
+Database file #1: refs/proposal.bib
+ptr=1, stack=
+7982    
+---the literal stack isn't empty for entry hendricks2017localizing
+while executing---line 1107 of file year-desc.bst
+ptr=1, stack=
+7978    
+---the literal stack isn't empty for entry lei2021qvhighlights
+while executing---line 1107 of file year-desc.bst
+Warning--to sort, need author or key in ego4d-episodic-memory
+ptr=1, stack=
+7977    
+---the literal stack isn't empty for entry ego4d-episodic-memory
+while executing---line 1107 of file year-desc.bst
+ptr=1, stack=
+7977    
+---the literal stack isn't empty for entry lecun2022path
+while executing---line 1107 of file year-desc.bst
+ptr=1, stack=
+7973    
+---the literal stack isn't empty for entry chen2026vljepa
+while executing---line 1107 of file year-desc.bst
+ptr=1, stack=
+7976    
+---the literal stack isn't empty for entry leviathan2023speculative
+while executing---line 1107 of file year-desc.bst
+ptr=1, stack=
+7973    
+---the literal stack isn't empty for entry hu2026drafts
+while executing---line 1107 of file year-desc.bst
+ptr=1, stack=
+7981    
+---the literal stack isn't empty for entry hendricks2018temporal
+while executing---line 1107 of file year-desc.bst
+ptr=1, stack=
+7973    
+---the literal stack isn't empty for entry zou2026conditional
+while executing---line 1107 of file year-desc.bst
+ptr=1, stack=
+7974    
+---the literal stack isn't empty for entry zheng2025eventmem
+while executing---line 1107 of file year-desc.bst
+ptr=1, stack=
+7977    
+---the literal stack isn't empty for entry wu2022memvit
+while executing---line 1107 of file year-desc.bst
+(There were 11 error messages)

@@ -1,0 +1,95 @@
+% 'draft' mode can be used to speed up compilation
+\documentclass[twoside,final]{hcmut-report}
+\usepackage{fontspec}
+\setmainfont{Times New Roman}
+\usepackage{codespace}
+
+% Draft watermark
+% https://github.com/callegar/LaTeX-draftwatermark
+
+% Encodings
+\usepackage{gensymb,textcomp}
+
+% Better tables
+% Wide tables go to https://tex.stackexchange.com/q/332902
+\usepackage{array,longtable,multicol,multirow,siunitx,tabularx}
+
+% Better enum
+\usepackage{enumitem}
+
+% Graphics
+\usepackage{caption,float}
+
+% Add options for figures, like max width, framing, etc.
+\usepackage[export]{adjustbox}
+
+% References
+% Use \Cref{} instead of \ref{}
+\usepackage[nameinlink]{cleveref}
+
+% Sub-preambles
+% https://github.com/MartinScharrer/standalone
+
+% Configurations
+\coursename{Multidisciplinary Project - Artificial Intelligence}
+\reporttype{Proposal}
+\title{Speculative Decoder for JEPA in Distant Cause-and-Effect Moment Retrieval}
+\advisor{& Pgs. TS. Quản Thành Thơ &}
+\stuname{%
+  & Bùi Trần Quyền & 2353033 \\
+  & Đào Trường Phúc & 2452978 \\
+  & Dương Tấn Phúc & 2452977 \\
+  & Lê Quang Thắng & \\
+  & Nguyễn Phước Nhật Duy & 2452205 \\
+  & Nguyễn Quốc Việt & 2453415 \\
+}
+
+% Allow page breaks inside align* environment
+%\allowdisplaybreaks{}
+
+% Makes a lot of things blue, avoid at all costs
+%\everymath{\color{blue}}
+
+% Set depth of numbering for counters
+\AtBeginDocument{\counterwithin{lstlisting}{section}}
+
+% Rename some sections
+%\AtBeginDocument{\renewcommand*{\contentsname}{Contents}}
+%\AtBeginDocument{\renewcommand*{\refname}{References}}
+%\AtBeginDocument{\renewcommand*{\bibname}{References}}
+
+% Custom commands
+%\newcommand*\mean[1]{\bar{#1}}
+
+\begin{document}
+\coverpage%
+
+%\section*{Member list \& Workload}
+%\newcounter{memberrowno}
+%\setcounter{memberrowno}{0}
+%\begin{center}
+%  \begin{tabular}{>{\stepcounter{memberrowno}\thememberrowno}llcc}
+%    \toprule
+%    \multicolumn{1}{c}{\textbf{No.}} & \textbf{Full name} & \textbf{Student ID} & \textbf{Contribution} \\
+%    \midrule
+%                                     & h                  & xxxxxxx             & 100\%                       \\
+%                                     & h                  & xxxxxxx             & 100\%                       \\
+%    \bottomrule
+%  \end{tabular}
+%\end{center}
+%\clearpage
+
+\tableofcontents
+
+\clearpage
+\input{chapters/01-introduction.tex}
+\input{chapters/02-background.tex}
+\input{chapters/03-scope.tex}
+\input{chapters/04-architecture.tex}
+\input{chapters/05-timeline.tex}
+\input{chapters/06-risks.tex}
+
+\bibliographystyle{year-desc}
+\bibliography{refs/proposal}
+
+\end{document}
