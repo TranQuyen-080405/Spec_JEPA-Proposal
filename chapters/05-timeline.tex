@@ -1,2 +1,34 @@
 \section{Plan and timeline}
 \label{sec:timeline}
+
+Dự án kéo dài từ tháng 12/2026 đến tháng 5/2027, chia thành sáu giai đoạn. Mỗi giai đoạn kết thúc bằng một mốc kiểm tra để nhóm đánh giá tiến độ và điều chỉnh kế hoạch nếu cần. Hai giả thuyết nêu ở \Cref{sec:related-work} được kiểm chứng ở giai đoạn 4 và 5, các giai đoạn trước tập trung chuẩn bị dữ liệu, baseline và các thành phần của hệ thống.
+
+\begin{enumerate}[label=\textbf{Giai đoạn \arabic*:}, leftmargin=*, align=left]
+  \item \textbf{Chốt phạm vi và khảo sát (12/2026).} Hoàn thiện đề xuất, xác định rõ dạng truy vấn có tham chiếu tới sự kiện ở xa, tiêu chí đánh giá và cấu hình phần cứng sử dụng. Khảo sát các bộ dữ liệu video dài hiện có và các mô hình JEPA có sẵn trọng số.
+  \item \textbf{Dữ liệu và baseline (01/2027).} Chọn bộ dữ liệu gốc và xây dựng tập truy vấn có cặp đoạn bằng chứng–đoạn đích, có thể kết hợp gán nhãn bán tự động. Cài đặt lại một số phương pháp moment retrieval làm baseline và chuẩn hóa quy trình đánh giá.
+  \item \textbf{Trích xuất đặc trưng và bộ nhớ (02/2027).} Trích xuất đặc trưng clip và đặc trưng vùng ảnh bằng encoder JEPA. Xây dựng chỉ mục sự kiện và vật thể để lưu và truy xuất bằng chứng theo thời gian.
+  \item \textbf{Verifier và kiểm chứng giả thuyết thứ nhất (03/2027).} Xây dựng mô hình kiểm tra cặp đoạn theo hành động, thứ tự thời gian và định danh vật thể. So sánh với cách chấm từng clip độc lập để đánh giá giả thuyết thứ nhất.
+  \item \textbf{Draft--verify và kiểm chứng giả thuyết thứ hai (04/2027).} Xây dựng bước draft nhẹ để xếp hạng và thu hẹp tập cặp đoạn. Đo đánh đổi giữa chi phí tính toán và chất lượng truy hồi so với việc chấm toàn bộ, thực hiện các thí nghiệm ablation và thử nghiệm trên phần cứng thực tế.
+  \item \textbf{Tổng hợp và báo cáo (05/2027).} Phân tích kết quả, hoàn thiện mã nguồn và demo, viết báo cáo cuối kỳ và chuẩn bị bảo vệ.
+\end{enumerate}
+
+\begin{table}[H]
+  \centering
+  \caption{Tiến độ dự kiến theo tháng}
+  \label{tab:timeline}
+  \begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}X *{6}{>{\centering\arraybackslash}p{1.1cm}}}
+    \toprule
+    \textbf{Công việc} & \textbf{12/26} & \textbf{01/27} & \textbf{02/27} & \textbf{03/27} & \textbf{04/27} & \textbf{05/27} \\
+    \midrule
+    Chốt phạm vi, khảo sát            & \textbullet & & & & & \\
+    Dữ liệu và baseline               & & \textbullet & & & & \\
+    Đặc trưng JEPA và bộ nhớ          & & \textbullet & \textbullet & & & \\
+    Verifier, giả thuyết 1            & & & \textbullet & \textbullet & & \\
+    Draft--verify, giả thuyết 2       & & & & \textbullet & \textbullet & \\
+    Ablation, thử trên phần cứng      & & & & & \textbullet & \\
+    Báo cáo, demo, bảo vệ             & & & & & \textbullet & \textbullet \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+Các mốc chính gồm: đề xuất được duyệt giữa tháng 12/2026; tập dữ liệu và kết quả baseline vào cuối tháng 01/2027; kết quả kiểm chứng giả thuyết thứ nhất vào cuối tháng 03/2027; kết quả giả thuyết thứ hai cuối tháng 04/2027; báo cáo cuối kỳ và demo vào tháng 05/2027. Nếu một giai đoạn bị trễ, nhóm ưu tiên giữ mốc kiểm chứng hai giả thuyết và thu gọn phần thử nghiệm trên phần cứng, theo các phương án ở \Cref{sec:risks}.
