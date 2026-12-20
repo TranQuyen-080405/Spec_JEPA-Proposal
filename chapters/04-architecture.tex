@@ -2,55 +2,55 @@
 \label{sec:architecture}
 
 \subsection{Moment retrieval with a distant reference}
-Đây là đoạn giới thiệu chi tiết lại bài toán. Tổng quát lại là khi nhận một câu query mà yêu cầu tìm của câu đó cần thông tin từ các phần khác nhau trong một video, yếu tố đó dẫn đến việc mô hình cần giữ được context của video từ đầu đến cuối.
+This is the paragraph that introduces the problem again in detail. In general, when we receive a query whose search needs information from different parts of a video, that factor leads to the model needing to keep the video context from start to end.
 
-Như đã trình bày ở Related work, bài toán này có tính thực tế và đã có nhiều hướng tiếp cận. Ở đây nhóm đề xuất việc cho JEPA xử lý chuỗi tuần tự thay vì việc xử lý đơn lẻ các khung video. Đồng thời áp dụng cơ chế draft-verify để tăng tốc xử lý cho phần xử lý chuỗi. Với mục tiêu cuối là mô hình truy vấn nắm được nhiều ngữ cảnh trong video dài và tìm ra đúng vật theo các ngữ cảnh câu truy vấn đưa ra.
+As already presented in Related work, this problem is practical and already has many approaches. Here the group proposes letting JEPA process a sequential chain instead of processing video frames one by one. At the same time, apply the draft-verify mechanism to speed up the sequential processing part. The final goal is for the retrieval model to keep more context in a long video and find the right object according to the context that the query gives.
 
 \begin{figure}[H]
   \centering
   \includegraphics[width=\textwidth]{graphics/1.png}
-  \caption{Truy hồi khoảnh khắc có tham chiếu xa. Câu truy vấn yêu cầu cảnh bóng lăn của quả mà người áo đỏ đã chọn. Đoạn tham chiếu và đoạn đích cách nhau 16 phút 28 giây.}
+  \caption{Moment retrieval with a distant reference. The query asks for the rolling-ball scene of the ball that the man in red chose. The reference segment and the target segment are 16 minutes 28 seconds apart.}
   \label{fig:distant-reference}
 \end{figure}
 
 \subsection{Two stages of retrieval}
 
-Từ phần giới thiệu bài toán ở trên, phân tích của nhóm về kiến trúc này cần hai tầng. Bước đầu vẫn phải đưa qua một standard JEPA để đưa ra các khối latent vector tổng quát, sau đó so các khối này với truy vấn để tìm ra thật sự những đoạn có liên quan tới câu truy vấn. Sau khi lấy ra được những đoạn đó mới sử dụng JEPA xử lý chuỗi để tìm kiếm. Mục đích của việc này là thay vì cho mô hình xử lý chuỗi nặng nề phải xử lý từ khúc đầu, sẽ xử lý trên những đoạn đã được phân loại. 
+From the problem introduction above, the group's analysis is that this architecture needs two layers. The first step still has to go through a standard JEPA to produce general latent vector blocks, then compare these blocks with the query to really find the segments related to the query. After taking those segments out, only then use sequential JEPA to search. The purpose of this is that instead of making the heavy sequential model process from the start, it will process on the segments already classified.
 
 \begin{figure}[H]
   \centering
   \includegraphics[width=\textwidth]{graphics/2.png}
-  \caption{Hai giai đoạn truy hồi. Bước thô lập chỉ mục clip bằng VL-JEPA chuẩn rồi giữ các ứng viên cho sự kiện tham chiếu và sự kiện đích. Bước tinh xử lý các cửa sổ đã lọc theo thứ tự thời gian rồi xếp hạng bằng toàn bộ câu truy vấn.}
+  \caption{Two stages of retrieval. The coarse step indexes clips with standard VL-JEPA and keeps candidates for the reference event and the target event. The fine step processes the filtered windows in time order, then ranks with the full query.}
   \label{fig:two-stages}
 \end{figure}
 
 \subsection{The two inputs to the JEPA block}
 
-Với bài toán xử lý chuỗi thì khối JEPA cũng cần thỏa việc nhận context cũ và input đầu vào, các cơ chế có thể tham khảo là attention, GRU, Mamba, LSTM, v.v. Ở đây, nhóm làm đề xuất với kiến trúc tương tự khối Mamba (nhận định những context nên được thêm vào bằng trọng số tự học).
+For the sequential processing task, the JEPA block also needs to take old context and the input, and mechanisms that can be referred to are attention, GRU, Mamba, LSTM, and so on. Here, the group proposes an architecture similar to the Mamba block (deciding which context should be added with learned weights).
 
 \begin{figure}[H]
   \centering
   \includegraphics[width=\textwidth]{graphics/3.png}
-  \caption{Hai đầu vào của khối JEPA hồi tiếp. Khối nhận cửa sổ video \(X_t\) và ngữ cảnh trước \(z_{t-1}\), rồi trả về một vector \(z_t\) để truyền sang bước tiếp theo.}
+  \caption{The two inputs of the recurrent JEPA block. The block takes video window \(X_t\) and previous context \(z_{t-1}\), then returns one vector \(z_t\) to pass to the next step.}
   \label{fig:jepa-inputs}
 \end{figure}
 
 \begin{figure}[H]
   \centering
   \includegraphics[width=\textwidth]{graphics/4.png}
-  \caption{Mã hóa độc lập và xử lý chuỗi. VL-JEPA chuẩn lập chỉ mục từng clip riêng. Sau khi lọc, JEPA có bộ nhớ đọc các cửa sổ ứng viên theo thời gian và giữ vector ngữ cảnh giữa các bước.}
+  \caption{Independent encoding and sequential processing. Standard VL-JEPA indexes each clip separately. After filtering, JEPA with memory reads the candidate windows in time order and keeps the context vector between steps.}
   \label{fig:independent-vs-sequential}
 \end{figure}
 
 \subsection{One forward pass for a draft block}
 
-Cơ chế này dựa trên ý tưởng speculative decoding, cụ thể là việc một mô hình nhỏ với chi phí xử lý ít hơn sẽ là người tính toán và đưa ra kết quả chính. Còn mô hình lớn sẽ chỉ cần một lần forward pass để kiểm tra kết quả. Ý nghĩa của phương pháp này chỉ có hiệu quả cho những kiến trúc chuỗi tuần tự, vì bản chất của việc cho mô hình lớn tránh phải forward nhiều lần là vấn đề của xử lý tuần tự.
+This mechanism is based on the speculative decoding idea, specifically that a small model with lower processing cost will be the one that computes and gives the main result. The large model only needs one forward pass to check the result. This method is only useful for sequential chain architectures, because the nature of letting the large model avoid many forward passes is a problem of sequential processing.
 
-Ở đây việc tạo draft và verify lại dựa trên latent vector được tạo ra chứ không phải token output như việc áp dụng speculative decoding vào mô hình LLM. Việc draft và verify này là khả thi, dựa trên nghiên cứu của SpeCa: dự đoán các vector đặc trưng trung gian của mô hình diffusion, rồi dùng một phép kiểm tra chi phí thấp để quyết định khi nào cần tính lại đầy đủ. Một hướng khác đã mở rộng speculative sampling sang chuỗi vector liên tục và giữ đúng phân phối nhờ các bước chuyển có phân phối xác suất xác định.
+Here, draft and verify are based on the latent vector that is produced, not on token output as when speculative decoding is applied to an LLM. This draft and verify is feasible, based on SpeCa research: predict intermediate feature vectors of a diffusion model, then use a low-cost check to decide when a full recompute is needed. Another direction has extended speculative sampling to continuous vector sequences and kept the same distribution through transition steps with a defined probability distribution.
 
 \begin{figure}[H]
   \centering
   \includegraphics[width=\textwidth]{graphics/5.png}
-  \caption{Một lượt forward cho cả khối nháp. JEPA nhỏ sinh chuỗi vector nháp theo thời gian. JEPA lớn kiểm tra cả batch trong một lượt, chấp nhận các vị trí khớp và sửa vị trí lệch trước khi truyền ngữ cảnh tiếp.}
+  \caption{One forward pass for a whole draft block. Small JEPA generates the draft vector sequence in time order. Large JEPA checks the whole batch in one pass, accepts matching positions, and corrects mismatched positions before passing context on.}
   \label{fig:draft-verify}
 \end{figure}

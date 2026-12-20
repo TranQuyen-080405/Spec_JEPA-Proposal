@@ -1,19 +1,19 @@
 \section{Evaluation metrics}
 \label{sec:metrics}
 
-Với kiến trúc đề xuất, nhóm chia đánh giá thành ba nhóm metric, tương ứng với ba mục tiêu nghiên cứu. Các bảng dưới đây là mẫu báo cáo; phần điền số liệu và đối chiếu cấu hình sẽ được bổ sung sau.
+With the proposed architecture, the group splits evaluation into three metric groups, matching the three research goals. The tables below are report templates; filling in numbers and comparing setups will be added later.
 
 \begin{table}[H]
   \centering
-  \caption{Ba nhóm metric theo mục tiêu nghiên cứu}
+  \caption{Three metric groups by research goal}
   \label{tab:metric-overview}
   \begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}X}
     \toprule
-    \textbf{Mục tiêu} & \textbf{Metric chính} & \textbf{Kỳ vọng} \\
+    \textbf{Goal} & \textbf{Main metric} & \textbf{Expectation} \\
     \midrule
-    Tìm đúng vật thể có tham chiếu xa & R@1, Paired Accuracy & Càng cao càng tốt \\
-    Tăng tốc độ xử lý & End-to-End Latency, Speedup & Speedup $> 1\times$ \\
-    Giữ nguyên kết quả sau draft--verify & Top-1 Agreement & $100\%$ \\
+    Find the right object with a distant reference & R@1, Paired Accuracy & Higher is better \\
+    Speed up processing & End-to-End Latency, Speedup & Speedup $> 1\times$ \\
+    Keep the same result after draft--verify & Top-1 Agreement & $100\%$ \\
     \bottomrule
   \end{tabularx}
 \end{table}
@@ -21,32 +21,32 @@ Với kiến trúc đề xuất, nhóm chia đánh giá thành ba nhóm metric, 
 \subsection{Retrieval accuracy}
 \label{sec:retrieval-accuracy}
 
-Recall@1 tại ngưỡng IoU là metric phổ biến trong moment retrieval \cite{moon2023qddetr}. Temporal IoU đo mức trùng khớp giữa khoảng dự đoán \(T_{\mathrm{pred}}\) và khoảng ground truth \(T_{\mathrm{gt}}\):
+Recall@1 at an IoU threshold is a common metric in moment retrieval \cite{moon2023qddetr}. Temporal IoU measures how much the predicted interval \(T_{\mathrm{pred}}\) overlaps the ground-truth interval \(T_{\mathrm{gt}}\):
 \begin{equation}
   \mathrm{tIoU}
   =
   \frac{|T_{\mathrm{pred}}\cap T_{\mathrm{gt}}|}{|T_{\mathrm{pred}}\cup T_{\mathrm{gt}}|}.
 \end{equation}
-Recall@1 tại ngưỡng \(\theta\) là tỷ lệ truy vấn mà kết quả Top-1 đạt \(\mathrm{tIoU}\geq\theta\):
+Recall@1 at threshold \(\theta\) is the share of queries whose Top-1 result reaches \(\mathrm{tIoU}\geq\theta\):
 \begin{equation}
   \mathrm{R@1},\theta
   =
-  \frac{\text{Số truy vấn có Top-1 đạt }\mathrm{tIoU}\geq\theta}{\text{Tổng số truy vấn}}.
+  \frac{\text{Number of queries whose Top-1 reaches }\mathrm{tIoU}\geq\theta}{\text{Total number of queries}}.
 \end{equation}
-Nhóm báo cáo \(\mathrm{R@1}@0.5\) và \(\mathrm{R@1}@0.7\). Metric này chưa đủ để chứng minh mô hình nối được hai sự kiện cách xa nhau.
+The group reports \(\mathrm{R@1}@0.5\) and \(\mathrm{R@1}@0.7\). This metric is not enough to show that the model links two distant events.
 
-Paired Accuracy là metric chính của bài toán tham chiếu xa, lấy cảm hứng từ đánh giá theo cặp như Winoground và DyBench \cite{thrush2022winoground,du2026dybench}. Trên cùng một video, hai query chỉ khác nhau ở sự kiện tham chiếu. Một cặp chỉ được tính đúng khi cả hai query đều đạt ngưỡng tIoU.
+Paired Accuracy is the main metric of the distant-reference task, inspired by pair-based evaluation such as Winoground and DyBench \cite{thrush2022winoground,du2026dybench}. On the same video, two queries differ only in the reference event. A pair is counted as correct only when both queries reach the tIoU threshold.
 
 \begin{table}[H]
   \centering
-  \caption{Ví dụ cặp query chỉ khác sự kiện tham chiếu}
+  \caption{Example query pair that differs only in the reference event}
   \label{tab:paired-example}
   \begin{tabular}{ll}
     \toprule
     \textbf{Query} & \textbf{Ground truth} \\
     \midrule
-    Quả bóng đang lăn mà người áo đỏ chọn & 17:40--17:44 \\
-    Quả bóng đang lăn mà người áo xanh chọn & 14:08--14:12 \\
+    The rolling ball that the man in red chose & 17:40--17:44 \\
+    The rolling ball that the man in blue chose & 14:08--14:12 \\
     \bottomrule
   \end{tabular}
 \end{table}
@@ -54,35 +54,35 @@ Paired Accuracy là metric chính của bài toán tham chiếu xa, lấy cảm 
 \begin{equation}
   \text{Paired Accuracy}
   =
-  \frac{\text{Số cặp query đúng cả hai}}{\text{Tổng số cặp query}}.
+  \frac{\text{Number of query pairs correct on both}}{\text{Total number of query pairs}}.
 \end{equation}
-Nếu mô hình luôn chọn một cảnh bóng lăn, cặp query sẽ thất bại ở metric này.
+If the model always picks one rolling-ball scene, the query pair will fail this metric.
 
-Accuracy by Temporal Distance đo khả năng giữ ngữ cảnh khi khoảng cách giữa hai sự kiện tăng lên. Ngoài khoảng cách thời gian, nhóm cũng đo theo số bước hồi tiếp giữa hai sự kiện, vì sau bước lọc một đoạn dài có thể chỉ còn vài bước xử lý.
+Accuracy by Temporal Distance measures the ability to keep context when the gap between two events grows. Besides time gap, the group also measures by the number of recurrent steps between two events, because after filtering a long segment may leave only a few processing steps.
 
 \begin{table}[H]
   \centering
-  \caption{Mẫu bảng độ chính xác theo khoảng cách thời gian}
+  \caption{Sample table of accuracy by time gap}
   \label{tab:distance-sample}
   \begin{tabular}{lcc}
     \toprule
-    \textbf{Khoảng cách thời gian} & \textbf{R@1@0.5} & \textbf{Paired Accuracy} \\
+    \textbf{Time gap} & \textbf{R@1@0.5} & \textbf{Paired Accuracy} \\
     \midrule
-    0--1 phút   & --- & --- \\
-    1--5 phút   & --- & --- \\
-    5--10 phút  & --- & --- \\
-    10--20 phút & --- & --- \\
-    Trên 20 phút & --- & --- \\
+    0--1 minute    & --- & --- \\
+    1--5 minutes   & --- & --- \\
+    5--10 minutes  & --- & --- \\
+    10--20 minutes & --- & --- \\
+    Over 20 minutes & --- & --- \\
     \bottomrule
   \end{tabular}
 \end{table}
 
-Ví dụ quả bóng hiện kiểm tra tham chiếu xa và định danh vật thể. Muốn đánh giá quan hệ nhân quả thực sự, tập dữ liệu cần bổ sung nhãn nguyên nhân--kết quả.
+The current ball example checks distant reference and object identity. To evaluate a true cause-and-effect relation, the dataset needs extra cause--effect labels.
 
 \subsection{Inference efficiency}
 \label{sec:inference-efficiency}
 
-End-to-End Latency đo thời gian từ khi nhận query đến khi trả về timestamp, theo milliseconds/query, gồm P50 và P95. Thời gian lập chỉ mục video được báo cáo riêng.
+End-to-End Latency measures the time from receiving a query to returning a timestamp, in milliseconds/query, including P50 and P95. Video indexing time is reported separately.
 \begin{equation}
   T_{\mathrm{total}}
   =
@@ -93,7 +93,7 @@ End-to-End Latency đo thời gian từ khi nhận query đến khi trả về t
   + T_{\mathrm{rank}}.
 \end{equation}
 
-Speedup so sánh thời gian chạy tuần tự với thời gian khi áp dụng draft--verify. Phép đo dùng cùng phần cứng, cùng tập ứng viên và đồng bộ GPU.
+Speedup compares sequential run time with run time when draft--verify is applied. The measurement uses the same hardware, the same candidate set, and GPU synchronization.
 \begin{equation}
   \text{Speedup}
   =
@@ -102,11 +102,11 @@ Speedup so sánh thời gian chạy tuần tự với thời gian khi áp dụng
 
 \begin{table}[H]
   \centering
-  \caption{Mẫu bảng latency và speedup}
+  \caption{Sample latency and speedup table}
   \label{tab:speedup-sample}
   \begin{tabular}{lcc}
     \toprule
-    \textbf{Cấu hình} & \textbf{Latency} & \textbf{Speedup} \\
+    \textbf{Setup} & \textbf{Latency} & \textbf{Speedup} \\
     \midrule
     --- & --- & --- \\
     --- & --- & --- \\
@@ -114,20 +114,20 @@ Speedup so sánh thời gian chạy tuần tự với thời gian khi áp dụng
   \end{tabular}
 \end{table}
 
-Các metric phụ giải thích nguyên nhân tăng tốc. Giảm số lần forward chưa chắc làm giảm latency thực tế, vì vẫn còn chi phí draft, verify và tính lại.
+Auxiliary metrics explain why speed changes. Fewer forward passes do not always cut real latency, because draft, verify, and recompute still have cost.
 
 \begin{table}[H]
   \centering
-  \caption{Metric phụ của tốc độ xử lý}
+  \caption{Auxiliary metrics of processing speed}
   \label{tab:efficiency-aux}
   \begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}l >{\raggedright\arraybackslash}X}
     \toprule
-    \textbf{Metric} & \textbf{Ý nghĩa} \\
+    \textbf{Metric} & \textbf{Meaning} \\
     \midrule
-    Draft Acceptance Rate & Tỷ lệ vector nháp được chấp nhận trên tổng số vector đã sinh nháp \\
-    Large Model Forward Passes & Số lượt forward của mô hình lớn \\
-    Average Committed Length & Số vector được chốt trung bình sau mỗi lượt verify \\
-    Throughput & Số query xử lý được mỗi giây \\
+    Draft Acceptance Rate & Share of draft vectors accepted over all draft vectors generated \\
+    Large Model Forward Passes & Number of forward passes of the large model \\
+    Average Committed Length & Average number of vectors committed after each verify pass \\
+    Throughput & Number of queries processed per second \\
     \bottomrule
   \end{tabularx}
 \end{table}
@@ -135,7 +135,7 @@ Các metric phụ giải thích nguyên nhân tăng tốc. Giảm số lần for
 \subsection{Output fidelity}
 \label{sec:output-fidelity}
 
-Top-1 Agreement đo tỷ lệ truy vấn mà hai cấu hình trả về cùng một clip. Hai cấu hình có thể cùng Recall@1 nhưng sai ở những query khác nhau, nên cần đo Agreement trực tiếp. Mục tiêu là \(100\%\).
+Top-1 Agreement measures the share of queries where two setups return the same clip. Two setups can have the same Recall@1 but fail on different queries, so Agreement needs to be measured directly. The goal is \(100\%\).
 \begin{equation}
   \text{Agreement}
   =
@@ -149,11 +149,11 @@ Top-1 Agreement đo tỷ lệ truy vấn mà hai cấu hình trả về cùng m�
 
 \begin{table}[H]
   \centering
-  \caption{Mẫu bảng Top-1 Agreement}
+  \caption{Sample Top-1 Agreement table}
   \label{tab:agreement-sample}
   \begin{tabular}{lccc}
     \toprule
-    \textbf{Query} & \textbf{Cấu hình 1} & \textbf{Cấu hình 2} & \textbf{Agreement} \\
+    \textbf{Query} & \textbf{Setup 1} & \textbf{Setup 2} & \textbf{Agreement} \\
     \midrule
     Q1 & --- & --- & --- \\
     Q2 & --- & --- & --- \\
@@ -162,7 +162,7 @@ Top-1 Agreement đo tỷ lệ truy vấn mà hai cấu hình trả về cùng m�
   \end{tabular}
 \end{table}
 
-Latent Vector Similarity đo sai lệch giữa các vector sau draft--verify và các vector của một lượt chạy tuần tự độc lập hoàn chỉnh. Metric này kiểm tra sai số có tích lũy theo chuỗi hay không, và khác với cosine dùng khi verify giữa vector nháp \(d_t\) và vector kiểm tra \(b_t\).
+Latent Vector Similarity measures the gap between vectors after draft--verify and vectors from one full independent sequential run. This metric checks whether error builds up along the chain, and it is different from the cosine used when verifying draft vector \(d_t\) against check vector \(b_t\).
 \begin{equation}
   \text{Latent Similarity}
   =
@@ -171,25 +171,25 @@ Latent Vector Similarity đo sai lệch giữa các vector sau draft--verify và
   \cos\!\left(z_t^{(1)},z_t^{(2)}\right).
 \end{equation}
 
-Accuracy Degradation đo mức giảm Recall@1 giữa hai cấu hình. Mục tiêu là bằng 0.
+Accuracy Degradation measures the drop in Recall@1 between two setups. The goal is 0.
 \begin{equation}
   \Delta\mathrm{R@1}
   =
   \mathrm{R@1}^{(1)}-\mathrm{R@1}^{(2)}.
 \end{equation}
 
-Speculative decoding nguyên bản có cơ chế lấy mẫu bảo toàn phân phối \cite{leviathan2023speculative}. Cơ chế kiểm tra latent vector bằng ngưỡng cosine hiện chưa có bảo đảm toán học tương đương. Agreement \(100\%\) trên tập test là bằng chứng thực nghiệm trong phạm vi tập test.
+Original speculative decoding has a sampling mechanism that keeps the distribution \cite{leviathan2023speculative}. The current latent-vector check with a cosine threshold does not yet have the same mathematical guarantee. Agreement of \(100\%\) on the test set is experimental evidence within that test set.
 
 \subsection{Sample result tables}
 \label{sec:sample-tables}
 
 \begin{table}[H]
   \centering
-  \caption{Mẫu bảng kết quả tổng hợp}
+  \caption{Sample overall result table}
   \label{tab:main-sample}
   \begin{tabular}{lccccc}
     \toprule
-    \textbf{Cấu hình} & \textbf{R@1@0.5 \(\uparrow\)} & \textbf{Paired Acc.\ \(\uparrow\)} & \textbf{Latency \(\downarrow\)} & \textbf{Speedup \(\uparrow\)} & \textbf{Agreement \(\uparrow\)} \\
+    \textbf{Setup} & \textbf{R@1@0.5 \(\uparrow\)} & \textbf{Paired Acc.\ \(\uparrow\)} & \textbf{Latency \(\downarrow\)} & \textbf{Speedup \(\uparrow\)} & \textbf{Agreement \(\uparrow\)} \\
     \midrule
     --- & --- & --- & --- & --- & --- \\
     --- & --- & --- & --- & --- & --- \\
@@ -198,11 +198,11 @@ Speculative decoding nguyên bản có cơ chế lấy mẫu bảo toàn phân p
   \end{tabular}
 \end{table}
 
-Nhóm cũng sẽ thử nhiều ngưỡng verify \(\tau\) để quan sát đánh đổi giữa tốc độ và độ bảo toàn kết quả.
+The group will also try several verify thresholds \(\tau\) to watch the trade-off between speed and keeping the result.
 
 \begin{table}[H]
   \centering
-  \caption{Mẫu bảng theo ngưỡng verify}
+  \caption{Sample table by verify threshold}
   \label{tab:threshold-sample}
   \begin{tabular}{lccc}
     \toprule
