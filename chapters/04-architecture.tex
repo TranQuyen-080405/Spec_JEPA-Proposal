@@ -1,2 +1,56 @@
 \section{Proposed architecture}
 \label{sec:architecture}
+
+\subsection{Moment retrieval with a distant reference}
+Đây là đoạn giới thiệu chi tiết lại bài toán. Tổng quát lại là khi nhận một câu query mà yêu cầu tìm của câu đó cần thông tin từ các phần khác nhau trong một video, yếu tố đó dẫn đến việc mô hình cần giữ được context của video từ đầu đến cuối.
+
+Như đã trình bày ở Related work, bài toán này có tính thực tế và đã có nhiều hướng tiếp cận. Ở đây nhóm đề xuất việc cho JEPA xử lý chuỗi tuần tự thay vì việc xử lý đơn lẻ các khung video. Đồng thời áp dụng cơ chế draft-verify để tăng tốc xử lý cho phần xử lý chuỗi. Với mục tiêu cuối là mô hình truy vấn nắm được nhiều ngữ cảnh trong video dài và tìm ra đúng vật theo các ngữ cảnh câu truy vấn đưa ra.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\textwidth]{graphics/1.png}
+  \caption{Truy hồi khoảnh khắc có tham chiếu xa. Câu truy vấn yêu cầu cảnh bóng lăn của quả mà người áo đỏ đã chọn. Đoạn tham chiếu và đoạn đích cách nhau 16 phút 28 giây.}
+  \label{fig:distant-reference}
+\end{figure}
+
+\subsection{Two stages of retrieval}
+
+Từ phần giới thiệu bài toán ở trên, phân tích của nhóm về kiến trúc này cần hai tầng. Bước đầu vẫn phải đưa qua một standard JEPA để đưa ra các khối latent vector tổng quát, sau đó so các khối này với truy vấn để tìm ra thật sự những đoạn có liên quan tới câu truy vấn. Sau khi lấy ra được những đoạn đó mới sử dụng JEPA xử lý chuỗi để tìm kiếm. Mục đích của việc này là thay vì cho mô hình xử lý chuỗi nặng nề phải xử lý từ khúc đầu, sẽ xử lý trên những đoạn đã được phân loại. 
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\textwidth]{graphics/2.png}
+  \caption{Hai giai đoạn truy hồi. Bước thô lập chỉ mục clip bằng VL-JEPA chuẩn rồi giữ các ứng viên cho sự kiện tham chiếu và sự kiện đích. Bước tinh xử lý các cửa sổ đã lọc theo thứ tự thời gian rồi xếp hạng bằng toàn bộ câu truy vấn.}
+  \label{fig:two-stages}
+\end{figure}
+
+\subsection{The two inputs to the JEPA block}
+
+Với bài toán xử lý chuỗi thì khối JEPA cũng cần thỏa việc nhận context cũ và input đầu vào, các cơ chế có thể tham khảo là attention, GRU, Mamba, LSTM, v.v. Ở đây, nhóm làm đề xuất với kiến trúc tương tự khối Mamba (nhận định những context nên được thêm vào bằng trọng số tự học).
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\textwidth]{graphics/3.png}
+  \caption{Hai đầu vào của khối JEPA hồi tiếp. Khối nhận cửa sổ video \(X_t\) và ngữ cảnh trước \(z_{t-1}\), rồi trả về một vector \(z_t\) để truyền sang bước tiếp theo.}
+  \label{fig:jepa-inputs}
+\end{figure}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\textwidth]{graphics/4.png}
+  \caption{Mã hóa độc lập và xử lý chuỗi. VL-JEPA chuẩn lập chỉ mục từng clip riêng. Sau khi lọc, JEPA có bộ nhớ đọc các cửa sổ ứng viên theo thời gian và giữ vector ngữ cảnh giữa các bước.}
+  \label{fig:independent-vs-sequential}
+\end{figure}
+
+\subsection{One forward pass for a draft block}
+
+Cơ chế này dựa trên ý tưởng speculative decoding, cụ thể là việc một mô hình nhỏ với chi phí xử lý ít hơn sẽ là người tính toán và đưa ra kết quả chính. Còn mô hình lớn sẽ chỉ cần một lần forward pass để kiểm tra kết quả. Ý nghĩa của phương pháp này chỉ có hiệu quả cho những kiến trúc chuỗi tuần tự, vì bản chất của việc cho mô hình lớn tránh phải forward nhiều lần là vấn đề của xử lý tuần tự.
+
+Ở đây việc tạo draft và verify lại dựa trên latent vector được tạo ra chứ không phải token output như việc áp dụng speculative decoding vào mô hình LLM. Việc draft và verify này là khả thi, dựa trên nghiên cứu của SpeCa: dự đoán các vector đặc trưng trung gian của mô hình diffusion, rồi dùng một phép kiểm tra chi phí thấp để quyết định khi nào cần tính lại đầy đủ. Một hướng khác đã mở rộng speculative sampling sang chuỗi vector liên tục và giữ đúng phân phối nhờ các bước chuyển có phân phối xác suất xác định.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\textwidth]{graphics/5.png}
+  \caption{Một lượt forward cho cả khối nháp. JEPA nhỏ sinh chuỗi vector nháp theo thời gian. JEPA lớn kiểm tra cả batch trong một lượt, chấp nhận các vị trí khớp và sửa vị trí lệch trước khi truyền ngữ cảnh tiếp.}
+  \label{fig:draft-verify}
+\end{figure}
